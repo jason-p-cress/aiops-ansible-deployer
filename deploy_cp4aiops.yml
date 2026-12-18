@@ -1,8 +1,29 @@
 ---
 - name: Deploy IBM Cloud Pak for AIOps 4.13.1
-  hosts: localhost
-  connection: local
+  hosts: aiops_clusters
   gather_facts: false
+
+  module_defaults:
+    group/kubernetes.core.k8s:
+      kubeconfig: "{{ cp4aiops_kubeconfig }}"
+
+  environment:
+    KUBECONFIG: "{{ cp4aiops_kubeconfig }}"
+    K8S_AUTH_KUBECONFIG: "{{ cp4aiops_kubeconfig }}"
+
+  pre_tasks:
+    - name: Read target cluster connection info
+      kubernetes.core.k8s_cluster_info:
+      register: cluster_info
+
+    - name: Confirm target cluster matches inventory
+      ansible.builtin.assert:
+        that:
+          - cp4aiops_expected_api | trim('/') == cluster_info.connection.host | trim('/')
+        fail_msg: >-
+          Kubeconfig {{ cp4aiops_kubeconfig }} points at
+          {{ cluster_info.connection.host }}, but inventory expects
+          {{ cp4aiops_expected_api }}.
 
   roles:
     - role: cp4aiops_prod_deploy

@@ -1,0 +1,8 @@
+# inventory/host_vars/son-of-hulk.yml
+cp4aiops_kubeconfig: "{{ lookup('env','HOME') }}/.kube/son-of-hulk.config"
+cp4aiops_expected_api: "https://api.son-of-hulk.example.com:6443"
+cp4aiops_log_anomaly: true
+cp4aiops_secure_tunnel: true
+cp4aiops_customer_name: "..."
+cp4aiops_customer_icn: "..."
+
