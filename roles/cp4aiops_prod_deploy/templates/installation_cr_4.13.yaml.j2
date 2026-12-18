@@ -5,19 +5,8 @@ metadata:
   namespace: {{ cp4aiops_namespace }}
 spec:
   size: {{ cp4aiops_size }}
-  storage:
-    aiops-ir-core-postgres:
-      storageClass: ""
-    aiops-ir-core-postgres-wal:
-      storageClass: ""
-    aiops-topology-postgres:
-      storageClass: ""
-    aiops-topology-postgres-wal:
-      storageClass: ""
-    data-iaf-system-kafka:
-      storageClass: ""
-    storageClass: {{ cp4aiops_storage_class_rwx }}
-    storageClassLargeBlock: {{ cp4aiops_storage_class_rwo }}
+  storageClass: {{ cp4aiops_storage_class_rwx }}
+  storageClassLargeBlock: {{ cp4aiops_storage_class_rwo }}
   imagePullSecret: ibm-entitlement-key
   topologyModel: {{ cp4aiops_topology_terminology }}
   license:
@@ -39,4 +28,3 @@ spec:
     - name: {{ zone }}
 {% endfor %}
 {% endif %}
-

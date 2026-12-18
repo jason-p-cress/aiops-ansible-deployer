@@ -12,15 +12,17 @@
         state: present
         template: cert_manager.yaml.j2
 
-    - name: Wait for Cert Manager pods to be Running
+    - name: Wait for Cert Manager CSV to reach Succeeded
       kubernetes.core.k8s_info:
-        api_version: v1
-        kind: Pod
+        api_version: operators.coreos.com/v1alpha1
+        kind: ClusterServiceVersion
         namespace: ibm-cert-manager
-      register: certmgr_pods
+      register: certmgr_csv
       until: >-
-        certmgr_pods.resources | length >= 4 and
-        (certmgr_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length) == (certmgr_pods.resources | length)
+        certmgr_csv.resources
+        | selectattr('status.phase', 'defined')
+        | selectattr('status.phase', 'equalto', 'Succeeded')
+        | list | length > 0
       retries: 30
       delay: 15
 

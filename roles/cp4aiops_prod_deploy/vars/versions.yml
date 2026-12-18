@@ -1,0 +1,16 @@
+cp4aiops_versions:
+  "4.13.1":
+    catalog_image: "icr.io/cpopen/ibm-aiops-catalog@sha256:498bf235db6321fe46b3b98528f50dcbc64f7d5a991f2d9ed072993740b166e7"
+    certmgr_catalog_image: "icr.io/cpopen/ibm-cert-manager-operator-catalog@sha256:dba0a5eb7ef0aa7bbfa208e6349044b368d3439d0622e3f3f8afef7944105190"
+    channel: "v4.13"
+    certmgr_channel: "v4.2"
+    aiopsctl_tag: "v4.13.1"
+    cr_template: "installation_cr_4.13.yaml.j2"
+  "5.3.1":
+    catalog_image: "icr.io/cpopen/ibm-aiops-catalog@sha256:7e9fc84eb6daf6a497e814ad891eb72da4330a661328043da7f516929d680d1d"
+    certmgr_catalog_image: "icr.io/cpopen/ibm-cert-manager-operator-catalog@sha256:128e9c69a87c61eeccbd6d9c3c1d4a118417a522a97a7bb156a23c5bfcbce514"
+    channel: "v5.3"
+    certmgr_channel: "v4.2"
+    aiopsctl_tag: "v5.3.1"
+    cr_template: "installation_cr_5.x.yaml.j2"
+    events_migrate_url: "https://github.com/IBM/cp4waiops-samples/tree/main/prereq-utilities/5.3/migrate-v1-events.sh"

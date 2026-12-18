@@ -23,7 +23,7 @@
 - name: Apply IBM Cloud Pak for AIOps Installation Custom Resource
   kubernetes.core.k8s:
     state: present
-    template: installation_cr.yaml.j2
+    template: "{{ cp4aiops_v.cr_template }}"
 
 - name: Wait for CP4AIOps Installation CR to reach Running phase (typically 60-90 mins)
   kubernetes.core.k8s_info:

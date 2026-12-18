@@ -2,7 +2,7 @@
 cp4aiops_namespace: "cp4aiops"
 cp4aiops_instance_name: "ibm-cp-aiops"
 cp4aiops_size: "large"                     # Production footprint
-cp4aiops_accept_license: true
+cp4aiops_accept_license: false
 cp4aiops_node_arch: "amd64"                # amd64 | s390x
 cp4aiops_topology_terminology: "application" # application | service
 
@@ -22,7 +22,6 @@ ibm_entitlement_key: "{{ lookup('env', 'IBM_ENTITLEMENT_KEY') }}"
 #OR, if using vault:
 #ibm_entitlement_key: "{{ vault_ibm_entitlement_key }}"
 cp4aiops_catalog_name: "ibm-aiops-catalog"
-cp4aiops_catalog_image: "icr.io/cpopen/ibm-aiops-catalog@sha256:498bf235db6321fe46b3b98528f50dcbc64f7d5a991f2d9ed072993740b166e7"
 
 # Telemetry / Usage Metrics
 cp4aiops_usage_collection: true
@@ -41,4 +40,7 @@ cp4aiops_enable_egress_firewall: false
 cp4aiops_egress_allowed_cidrs: []          # e.g., ["10.0.0.0/8"]
 cp4aiops_egress_allowed_dns: []            # e.g., ["github.com", "api.segment.io"]
 
-
+#
+cp4aiops_aiopsctl_arch: amd64
+cp4aiops_install_aiopsctl_to_path: false
+cp4aiops_aiopsctl_dir: "{{ lookup('env', 'HOME') }}/.cache/aiopsctl/{{ cp4aiops_v.aiopsctl_tag }}"

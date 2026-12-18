@@ -7,7 +7,7 @@ spec:
   displayName: {{ cp4aiops_catalog_name }}
   publisher: IBM Content
   sourceType: grpc
-  image: {{ cp4aiops_catalog_image }}
+  image: {{ cp4aiops_v.catalog_image }}
   grpcPodConfig:
     securityContextConfig: restricted
 {% if cp4aiops_install_cert_manager | bool %}

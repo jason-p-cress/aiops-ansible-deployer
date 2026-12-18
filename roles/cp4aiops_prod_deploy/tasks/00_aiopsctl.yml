@@ -1,0 +1,50 @@
+---
+- name: Check for a matching aiopsctl already in PATH
+  ansible.builtin.command: aiopsctl version
+  register: aiopsctl_existing
+  changed_when: false
+  failed_when: false
+
+- name: Decide whether a download is needed
+  ansible.builtin.set_fact:
+    aiopsctl_need_download: >-
+      {{ aiopsctl_existing.rc != 0 or
+         (cp4aiops_v.aiopsctl_tag | regex_replace('^v', '')) not in aiopsctl_existing.stdout }}
+
+- name: Download and extract aiopsctl
+  when: aiopsctl_need_download | bool
+  block:
+    - name: Create versioned aiopsctl cache directory
+      ansible.builtin.file:
+        path: "{{ cp4aiops_aiopsctl_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download aiopsctl
+      ansible.builtin.unarchive:
+        src: "https://github.com/IBM/aiopsctl/releases/download/{{ cp4aiops_v.aiopsctl_tag }}/aiopsctl-linux_{{ cp4aiops_aiopsctl_arch }}.tar.gz"
+        dest: "{{ cp4aiops_aiopsctl_dir }}"
+        remote_src: true
+        creates: "{{ cp4aiops_aiopsctl_dir }}/aiopsctl"
+
+- name: Set aiopsctl path
+  ansible.builtin.set_fact:
+    aiopsctl_bin: "{{ (cp4aiops_aiopsctl_dir ~ '/aiopsctl') if (aiopsctl_need_download | bool) else 'aiopsctl' }}"
+
+- name: Verify aiopsctl runs and matches requested version
+  ansible.builtin.command: "{{ aiopsctl_bin }} version"
+  register: aiopsctl_ver
+  changed_when: false
+  failed_when: (cp4aiops_v.aiopsctl_tag | regex_replace('^v', '')) not in aiopsctl_ver.stdout
+
+- name: Install to /usr/local/bin (opt-in)
+  become: true
+  ansible.builtin.copy:
+    src: "{{ aiopsctl_bin }}"
+    dest: /usr/local/bin/aiopsctl
+    mode: "0755"
+    remote_src: true
+  when:
+    - cp4aiops_install_aiopsctl_to_path | bool
+    - aiopsctl_need_download | bool
+

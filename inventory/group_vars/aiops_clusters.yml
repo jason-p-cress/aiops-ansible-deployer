@@ -1,0 +1,7 @@
+---
+cp4aiops_namespace: ibm-aiops
+cp4aiops_size: large
+cp4aiops_customer_env: production
+cp4aiops_storage_class_rwx: ocs-storagecluster-cephfs
+cp4aiops_storage_class_rwo: ocs-storagecluster-ceph-rbd
+cp4aiops_accept_license: true
