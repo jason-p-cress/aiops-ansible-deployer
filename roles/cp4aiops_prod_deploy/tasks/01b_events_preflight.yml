@@ -1,0 +1,48 @@
+---
+- name: Events Operator preflight (read-only)
+  when: cp4aiops_v.requires_events_prep | default(false) | bool
+  block:
+    - name: List operator CSVs on the cluster
+      kubernetes.core.k8s_info:
+        api_version: operators.coreos.com/v1alpha1
+        kind: ClusterServiceVersion
+      register: all_csvs
+
+    - name: List CRDs
+      kubernetes.core.k8s_info:
+        api_version: apiextensions.k8s.io/v1
+        kind: CustomResourceDefinition
+      register: all_crds
+
+    - name: Find pre-5.3 AIOps / Concert Operate operators
+      ansible.builtin.set_fact:
+        old_aiops_csvs: >-
+          {{ all_csvs.resources
+             | selectattr('metadata.name', 'match', '^ibm-aiops-orchestrator')
+             | selectattr('spec.version', 'defined')
+             | selectattr('spec.version', 'version', '5.3', '<')
+             | map(attribute='metadata.name') | unique | list }}
+
+    - name: Find Events CRDs not yet stored at v1
+      ansible.builtin.set_fact:
+        unmigrated_events_crds: >-
+          {{ all_crds.resources
+             | selectattr('metadata.name', 'search', '\.ibmevents\.ibm\.com$')
+             | rejectattr('status.storedVersions', 'equalto', ['v1'])
+             | map(attribute='metadata.name') | list }}
+
+    - name: Stop if older installs or unmigrated Events CRDs exist
+      ansible.builtin.assert:
+        that:
+          - old_aiops_csvs | length == 0
+          - unmigrated_events_crds | length == 0
+        fail_msg: >-
+          Cannot install {{ cp4aiops_version }} on this cluster.
+          Pre-5.3 operators found: {{ old_aiops_csvs | default([]) }}.
+          Events CRDs not at stored version v1: {{ unmigrated_events_crds | default([]) }}.
+          This playbook is for fresh installs only and does not modify existing
+          installs or shared Events Operator CRDs. Upgrade or remove the older
+          instances, then complete the Prepare the Events Operator step from the
+          product documentation manually, and rerun.
+  tags: [always]
+

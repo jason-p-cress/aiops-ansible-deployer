@@ -11,6 +11,22 @@
   when: cp4aiops_run_storage_benchmark | bool
   changed_when: false
 
+- name: Benchmark hybrid local storage classes
+  ansible.builtin.command:
+    cmd: >-
+      {{ aiopsctl_bin }} benchmark storage
+      --namespace={{ cp4aiops_namespace }}
+      --storage-class={{ item }}
+      --yes
+  loop:
+    - "{{ cp4aiops_kafka_local_sc }}"
+    - "{{ cp4aiops_ir_core_postgres_local_sc }}"
+    - "{{ cp4aiops_topology_postgres_local_sc }}"
+  when:
+    - cp4aiops_hybrid_storage | bool
+    - cp4aiops_run_storage_benchmark | bool
+  changed_when: false
+
 - name: Run aiopsctl server precheck
   ansible.builtin.command:
     cmd: >-

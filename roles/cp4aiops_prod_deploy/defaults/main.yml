@@ -44,3 +44,11 @@ cp4aiops_egress_allowed_dns: []            # e.g., ["github.com", "api.segment.i
 cp4aiops_aiopsctl_arch: amd64
 cp4aiops_install_aiopsctl_to_path: false
 cp4aiops_aiopsctl_dir: "{{ lookup('env', 'HOME') }}/.cache/aiopsctl/{{ cp4aiops_v.aiopsctl_tag }}"
+
+#storage classes:
+cp4aiops_hybrid_storage: false
+cp4aiops_janusgraph_size: "150Gi"
+cp4aiops_ir_core_postgres_local_sc: ""
+cp4aiops_topology_postgres_local_sc: ""
+cp4aiops_kafka_local_sc: ""
+

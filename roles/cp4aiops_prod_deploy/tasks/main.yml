@@ -34,10 +34,14 @@
     that:
       - cp4aiops_accept_license | bool
       - cp4aiops_namespace not in ['default', 'kube-system', 'kube-public', 'openshift-node', 'openshift-infra', 'openshift']
-      - not cp4aiops_multi_zone or (cp4aiops_zones | length >= 3)
-      - ibm_entitlement_key | length > 0
+      - not (cp4aiops_multi_zone | bool) or ((cp4aiops_zones | default([])) | length >= 3)
+      - not (cp4aiops_multi_zone | bool) or ((cp4aiops_zones | default([])) | unique | length == (cp4aiops_zones | default([])) | length)
+      - ibm_entitlement_key | default('') | length > 0
       - cp4aiops_size in ['small', 'large']
-    fail_msg: "License must be accepted, namespace cannot be reserved, multi-zone needs >= 3 zones, entitlement key must be set, and size must be small or large."
+    fail_msg: >-
+      License must be accepted, namespace cannot be reserved, multi-zone needs
+      at least 3 distinct zone names matching your node zone labels, entitlement
+      key must be set, and size must be small or large.
   tags: [always]
 
 - name: Set derived installation mode namespace
@@ -47,6 +51,10 @@
 
 - name: Download aiopsctl
   ansible.builtin.import_tasks: 00_aiopsctl.yml
+  tags: [always]
+
+- name: Validate events CRD
+  ansible.builtin.import_tasks: 01b_events_preflight.yml
   tags: [always]
 
 - name: Step 5, 7, 8 - Create namespace, pull secret, and telemetry secret

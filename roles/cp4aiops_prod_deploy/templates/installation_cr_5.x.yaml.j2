@@ -1,0 +1,52 @@
+apiVersion: orchestrator.aiops.ibm.com/v1alpha1
+kind: Installation
+metadata:
+  name: {{ cp4aiops_instance_name }}
+  namespace: {{ cp4aiops_namespace }}
+spec:
+  size: {{ cp4aiops_size }}
+  storage:
+{% if cp4aiops_hybrid_storage | bool %}
+    aiops-ir-core-postgres:
+      storageClass: {{ cp4aiops_ir_core_postgres_local_sc }}
+    aiops-ir-core-postgres-wal:
+      storageClass: {{ cp4aiops_ir_core_postgres_local_sc }}
+    aiops-topology-postgres:
+      storageClass: {{ cp4aiops_topology_postgres_local_sc }}
+    aiops-topology-postgres-wal:
+      storageClass: {{ cp4aiops_topology_postgres_local_sc }}
+{% endif %}
+{% if cp4aiops_v.janusgraph_pvc | default(false) | bool %}
+    aiops-topology-postgres-tbs-janusgraph:
+{% if cp4aiops_hybrid_storage | bool %}
+      storageClass: {{ cp4aiops_topology_postgres_local_sc }}
+{% endif %}
+      size: {{ cp4aiops_janusgraph_size }}
+{% endif %}
+    data-iaf-system-kafka:
+      storageClass: {{ cp4aiops_kafka_local_sc }}
+{% endif %}
+  storageClass: {{ cp4aiops_storage_class_rwx }}
+  storageClassLargeBlock: {{ cp4aiops_storage_class_rwo }}
+  imagePullSecret: ibm-entitlement-key
+  topologyModel: {{ cp4aiops_topology_terminology }}
+  license:
+    accept: {{ cp4aiops_accept_license | bool }}
+  pakModules:
+    - name: aiopsFoundation
+      enabled: true
+    - name: applicationManager
+      enabled: true
+    - name: aiManager
+      enabled: true
+    - name: connection
+      enabled: {{ cp4aiops_secure_tunnel | bool }}
+    - name: logAnomalyDetection
+      enabled: {{ cp4aiops_log_anomaly | bool }}
+{% if cp4aiops_multi_zone | bool %}
+  zones:
+{% for zone in cp4aiops_zones %}
+    - name: {{ zone }}
+{% endfor %}
+{% endif %}
+
