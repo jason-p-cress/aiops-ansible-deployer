@@ -1,0 +1,9 @@
+---
+- name: Deploy IBM Cloud Pak for AIOps 4.13.1
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: cp4aiops_prod_deploy
+

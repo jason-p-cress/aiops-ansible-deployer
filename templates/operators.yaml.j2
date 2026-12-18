@@ -1,0 +1,23 @@
+{% if cp4aiops_install_mode == 'OwnNamespace' %}
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: cp4aiops-operator-group
+  namespace: {{ cp4aiops_namespace }}
+spec:
+  targetNamespaces:
+    - "{{ cp4aiops_namespace }}"
+---
+{% endif %}
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: ibm-aiops-orchestrator
+  namespace: {{ cp4aiops_install_mode_namespace }}
+spec:
+  channel: v4.13
+  installPlanApproval: Automatic
+  name: ibm-aiops-orchestrator
+  source: {{ cp4aiops_catalog_name }}
+  sourceNamespace: {{ cp4aiops_install_mode_namespace }}
+

@@ -1,0 +1,21 @@
+apiVersion: k8s.ovn.org/v1
+kind: EgressFirewall
+metadata:
+  name: default
+  namespace: {{ cp4aiops_namespace }}
+spec:
+  egress:
+{% for cidr in cp4aiops_egress_allowed_cidrs %}
+    - type: Allow
+      to:
+        cidrSelector: {{ cidr }}
+{% endfor %}
+{% for dns in cp4aiops_egress_allowed_dns %}
+    - type: Allow
+      to:
+        dnsName: {{ dns }}
+{% endfor %}
+    - type: Deny
+      to:
+        cidrSelector: 0.0.0.0/0
+

@@ -1,0 +1,42 @@
+---
+- name: Apply OperatorGroup and Subscription for ibm-aiops-orchestrator
+  kubernetes.core.k8s:
+    state: present
+    template: operators.yaml.j2
+
+- name: Wait for ibm-aiops-orchestrator CSV to reach Succeeded phase
+  kubernetes.core.k8s_info:
+    api_version: operators.coreos.com/v1alpha1
+    kind: ClusterServiceVersion
+    namespace: "{{ cp4aiops_install_mode_namespace }}"
+  register: aiops_csv
+  until: >-
+    (aiops_csv.resources
+     | selectattr('metadata.name', 'match', '^ibm-aiops-orchestrator.*')
+     | selectattr('status.phase', 'defined')
+     | selectattr('status.phase', 'equalto', 'Succeeded')
+
+     | list | length) > 0
+  retries: 40
+  delay: 15
+
+- name: Apply IBM Cloud Pak for AIOps Installation Custom Resource
+  kubernetes.core.k8s:
+    state: present
+    template: installation_cr.yaml.j2
+
+- name: Wait for CP4AIOps Installation CR to reach Running phase (typically 60-90 mins)
+  kubernetes.core.k8s_info:
+    api_version: orchestrator.aiops.ibm.com/v1alpha1
+    kind: Installation
+    name: "{{ cp4aiops_instance_name }}"
+    namespace: "{{ cp4aiops_namespace }}"
+  register: aiops_cr
+  until: >-
+    aiops_cr.resources | length > 0 and
+    aiops_cr.resources[0].status.phase is defined and
+    aiops_cr.resources[0].status.phase == 'Running'
+  retries: 120
+  delay: 60
+
+

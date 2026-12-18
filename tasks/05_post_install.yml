@@ -1,0 +1,31 @@
+---
+- name: Apply EgressFirewall if enabled
+  kubernetes.core.k8s:
+    state: present
+    template: egress_firewall.yaml.j2
+  when: cp4aiops_enable_egress_firewall | bool
+
+- name: Fetch Cloud Pak for AIOps Console route
+  kubernetes.core.k8s_info:
+    api_version: route.openshift.io/v1
+    kind: Route
+    name: cpd
+    namespace: "{{ cp4aiops_namespace }}"
+  register: cpd_route
+
+- name: Fetch default admin credentials secret
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    name: platform-auth-idp-credentials
+    namespace: "{{ cp4aiops_namespace }}"
+  register: idp_secret
+  no_log: true
+
+- name: Display Console URL and credentials
+  ansible.builtin.debug:
+    msg:
+      - "Console URL: https://{{ cpd_route.resources[0].spec.host }}"
+      - "Admin User:  {{ idp_secret.resources[0].data.admin_username | b64decode }}"
+      - "Admin Pass:  {{ idp_secret.resources[0].data.admin_password | b64decode }}"
+

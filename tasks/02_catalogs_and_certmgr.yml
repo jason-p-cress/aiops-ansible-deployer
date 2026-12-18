@@ -1,0 +1,26 @@
+---
+- name: Apply CatalogSources for CP4AIOps and Cert Manager
+  kubernetes.core.k8s:
+    state: present
+    template: catalog_sources.yaml.j2
+
+- name: Install IBM Cloud Pak foundational services Cert Manager
+  when: cp4aiops_install_cert_manager | bool
+  block:
+    - name: Apply Cert Manager Namespace, OperatorGroup, and Subscription
+      kubernetes.core.k8s:
+        state: present
+        template: cert_manager.yaml.j2
+
+    - name: Wait for Cert Manager pods to be Running
+      kubernetes.core.k8s_info:
+        api_version: v1
+        kind: Pod
+        namespace: ibm-cert-manager
+      register: certmgr_pods
+      until: >-
+        certmgr_pods.resources | length >= 4 and
+        (certmgr_pods.resources | selectattr('status.phase', 'equalto', 'Running') | list | length) == (certmgr_pods.resources | length)
+      retries: 30
+      delay: 15
+

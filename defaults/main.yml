@@ -1,0 +1,44 @@
+# Instance & Namespace Identity
+cp4aiops_namespace: "cp4aiops"
+cp4aiops_instance_name: "ibm-cp-aiops"
+cp4aiops_size: "large"                     # Production footprint
+cp4aiops_accept_license: true
+cp4aiops_node_arch: "amd64"                # amd64 | s390x
+cp4aiops_topology_terminology: "application" # application | service
+
+# Deployment Scope & Architecture
+cp4aiops_log_anomaly: false                # true = extended deployment, false = base
+cp4aiops_secure_tunnel: false
+cp4aiops_install_mode: "OwnNamespace"      # OwnNamespace | AllNamespaces
+cp4aiops_multi_zone: false
+cp4aiops_zones: []                         # e.g., ["zone-a", "zone-b", "zone-c"]
+
+# ODF Storage Classes
+cp4aiops_storage_class_rwx: "ocs-storagecluster-cephfs"
+cp4aiops_storage_class_rwo: "ocs-storagecluster-ceph-rbd"
+
+# Entitlement & Catalog
+ibm_entitlement_key: "{{ lookup('env', 'IBM_ENTITLEMENT_KEY') }}"
+#OR, if using vault:
+#ibm_entitlement_key: "{{ vault_ibm_entitlement_key }}"
+cp4aiops_catalog_name: "ibm-aiops-catalog"
+cp4aiops_catalog_image: "icr.io/cpopen/ibm-aiops-catalog@sha256:498bf235db6321fe46b3b98528f50dcbc64f7d5a991f2d9ed072993740b166e7"
+
+# Telemetry / Usage Metrics
+cp4aiops_usage_collection: true
+cp4aiops_customer_name: "Example Corp"
+cp4aiops_customer_icn: "0000000"
+cp4aiops_customer_env: "production"        # trial | poc | production
+
+# Precheck & Benchmark Controls (Skip on repeat runs to save ~10 mins)
+cp4aiops_run_storage_benchmark: true
+cp4aiops_benchmark_node: ""                # Optional specific node name
+cp4aiops_run_server_precheck: true
+cp4aiops_install_cert_manager: true        # Set false if Red Hat or IBM cert-manager already exists
+
+# Optional EgressFirewall
+cp4aiops_enable_egress_firewall: false
+cp4aiops_egress_allowed_cidrs: []          # e.g., ["10.0.0.0/8"]
+cp4aiops_egress_allowed_dns: []            # e.g., ["github.com", "api.segment.io"]
+
+

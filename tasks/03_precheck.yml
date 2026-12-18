@@ -1,0 +1,20 @@
+---
+- name: Run aiopsctl storage benchmark against ODF block storage (~8 mins)
+  ansible.builtin.command:
+    cmd: >-
+      aiopsctl benchmark storage
+      --namespace={{ cp4aiops_namespace }}
+      --storage-class={{ cp4aiops_storage_class_rwo }}
+      {{ '--node ' + cp4aiops_benchmark_node if cp4aiops_benchmark_node | length > 0 else '' }}
+  when: cp4aiops_run_storage_benchmark | bool
+  changed_when: false
+
+- name: Run aiopsctl server precheck
+  ansible.builtin.command:
+    cmd: >-
+      aiopsctl server precheck
+      -n {{ cp4aiops_namespace }}
+      {{ '-m' if cp4aiops_multi_zone else '' }}
+  when: cp4aiops_run_server_precheck | bool
+  changed_when: false
+

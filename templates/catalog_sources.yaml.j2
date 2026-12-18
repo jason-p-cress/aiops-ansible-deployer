@@ -1,0 +1,26 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: {{ cp4aiops_catalog_name }}
+  namespace: {{ cp4aiops_install_mode_namespace }}
+spec:
+  displayName: {{ cp4aiops_catalog_name }}
+  publisher: IBM Content
+  sourceType: grpc
+  image: {{ cp4aiops_catalog_image }}
+  grpcPodConfig:
+    securityContextConfig: restricted
+{% if cp4aiops_install_cert_manager | bool %}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-cert-manager-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-cert-manager
+  publisher: IBM
+  sourceType: grpc
+  image: icr.io/cpopen/ibm-cert-manager-operator-catalog
+{% endif %}
+
